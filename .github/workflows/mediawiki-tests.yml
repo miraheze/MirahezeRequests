@@ -13,21 +13,12 @@ jobs:
       matrix:
         include:
 
-          # Latest MediaWiki stable - PHP 8.4
-          - mw: 'REL1_46'
-            php: 8.4
-            php-docker: 84
-            composer-test: true
-            coverage: true
-            experimental-phan: false
-            experimental-phpunit: false
-
           # Latest MediaWiki beta - PHP 8.4
           - mw: 'REL1_47'
             php: 8.4
             php-docker: 84
-            composer-test: false
-            coverage: false
+            composer-test: true
+            coverage: true
             experimental-phan: false
             experimental-phpunit: false
 
