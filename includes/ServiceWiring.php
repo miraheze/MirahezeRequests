@@ -6,7 +6,6 @@ namespace Miraheze\MirahezeRequests;
 
 use MediaWiki\Config\Config;
 use MediaWiki\Config\ServiceOptions;
-use MediaWiki\Context\RequestContext;
 use MediaWiki\Extension\CentralAuth\CentralAuthServices;
 use MediaWiki\MediaWikiServices;
 use Miraheze\MirahezeRequests\Requests\AccountCreator;
