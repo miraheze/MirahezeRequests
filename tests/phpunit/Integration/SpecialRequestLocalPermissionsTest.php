@@ -85,7 +85,7 @@ class SpecialRequestLocalPermissionsTest extends SpecialPageTestBase {
 		);
 
 		$this->assertStringContainsString( '(requestlocalpermissions-permissions)', $html );
-		$this->assertStringContainsString( 'type="checkbox"', $html );
+		$this->assertStringContainsString( "type='checkbox'", $html );
 		$this->assertStringContainsString( '(group-sysop)', $html );
 		$this->assertStringContainsString( '(group-bureaucrat)', $html );
 		$this->assertStringNotContainsString( '(group-checkuser)', $html, 'Only configured groups are offered' );
@@ -230,7 +230,7 @@ class SpecialRequestLocalPermissionsTest extends SpecialPageTestBase {
 		[ , $status ] = $this->submitAs( $this->getMutableTestUser()->getUser(), $this->newData( [
 			'for' => 'other',
 			'username' => $this->getTestSysop()->getUser()->getName(),
-			'permissions' => [ 'bureaucrat' ],
+			'permissions' => [ 'interface-admin' ],
 		] ) );
 
 		$this->assertStatusGood( $status );

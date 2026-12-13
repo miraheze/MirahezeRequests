@@ -172,7 +172,7 @@ class SpecialRequestLocalPermissionsQueueTest extends SpecialPageTestBase {
 
 		$id = $this->newRequest( $requester, [ 'request_username' => $requester->getName() ] );
 		[ $html ] = $this->executeAsHandler( (string)$id, [] );
-		$this->assertSame( 1, substr_count( $html, '(requestlocalpermissions-info-groups: ' ) );
+		$this->assertSame( 1, substr_count( $html, '<div class="cdx-message__content">' ) );
 		$this->assertStringContainsString(
 			'(requestlocalpermissions-info-groups: ' . $requester->getName() . ', ' . $wiki,
 			$html
@@ -180,7 +180,7 @@ class SpecialRequestLocalPermissionsQueueTest extends SpecialPageTestBase {
 
 		$id = $this->newRequest( $requester, [ 'request_username' => $target->getName() ] );
 		[ $html ] = $this->executeAsHandler( (string)$id, [] );
-		$this->assertSame( 2, substr_count( $html, '(requestlocalpermissions-info-groups: ' ) );
+		$this->assertSame( 2, substr_count( $html, '<div class="cdx-message__content">' ) );
 		$this->assertStringContainsString(
 			'(requestlocalpermissions-info-groups: ' . $target->getName() . ', ' . $wiki . ', ',
 			$html
@@ -418,8 +418,7 @@ class SpecialRequestLocalPermissionsQueueTest extends SpecialPageTestBase {
 
 		[ $html ] = $this->executeAsHandler( (string)$grant, [] );
 		$this->assertStringContainsString( '(requestlocalpermissions-label-accept-groups-grant: ', $html );
-		$this->assertStringContainsString( 'value="sysop" checked', $html );
-		$this->assertStringContainsString( 'value="bureaucrat" checked', $html );
+		$this->assertStringContainsString( '"name":"wpsubmit-accept-groups[]","value":["sysop","bureaucrat"]', $html );
 		$this->assertStringContainsString( '(requestlocalpermissions-label-accept-grant)', $html );
 		$this->assertStringNotContainsString( '(requestlocalpermissions-label-accept-remove)', $html );
 		$this->assertStringContainsString( 'wpsubmit-accept-duration', $html );
@@ -428,7 +427,8 @@ class SpecialRequestLocalPermissionsQueueTest extends SpecialPageTestBase {
 		$this->assertStringContainsString( '(requestlocalpermissions-label-accept-groups-remove: ', $html );
 		$this->assertStringContainsString( '(requestlocalpermissions-label-accept-remove)', $html );
 		$this->assertStringNotContainsString( '(requestlocalpermissions-label-accept-grant)', $html );
-		$this->assertStringNotContainsString( 'value="bureaucrat"', $html, 'Only requested groups are offered' );
+		$this->assertStringContainsString( '"name":"wpsubmit-accept-groups[]","value":["sysop"]', $html );
+		$this->assertStringNotContainsString( '"data":"bureaucrat"', $html, 'Only requested groups are offered' );
 		$this->assertStringNotContainsString( 'wpsubmit-accept-duration', $html, 'Removals cannot be temporary' );
 	}
 
