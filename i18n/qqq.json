@@ -181,6 +181,6 @@
 	"right-comment-requestlocalpermissions": "{{doc-right|comment-requestlocalpermissions}}",
 	"right-handle-requestaccount": "{{doc-right|handle-requestaccount}}",
 	"right-handle-requestlocalpermissions": "{{doc-right|handle-requestlocalpermissions}}",
-	"right-request-localpermissions": "{{doc-right|request-localpermissions}}",
-	"right-request-account": "{{doc-right|request-account}}"
+	"right-request-account": "{{doc-right|request-account}}",
+	"right-request-localpermissions": "{{doc-right|request-localpermissions}}"
 }

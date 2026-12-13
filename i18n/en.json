@@ -181,6 +181,6 @@
 	"right-comment-requestlocalpermissions": "Comment on local permissions requests",
 	"right-handle-requestaccount": "Handle account requests",
 	"right-handle-requestlocalpermissions": "Handle local permissions requests",
-	"right-request-localpermissions": "Submit local permissions requests",
-	"right-request-account": "Submit account requests"
+	"right-request-account": "Submit account requests",
+	"right-request-localpermissions": "Submit local permissions requests"
 }
