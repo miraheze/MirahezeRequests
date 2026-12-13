@@ -635,7 +635,9 @@ class SpecialRequestLocalPermissionsQueueTest extends SpecialPageTestBase {
 		$requester = $this->getMutableTestUser()->getUser();
 		$open = $this->newRequest( $requester, [ 'request_wiki' => 'openwiki' ] );
 		$closed = $this->newRequest( $requester, [ 'request_wiki' => 'closedwiki' ] );
-		$this->executeAsHandler( (string)$closed, [ 'wpsubmit-decline' => 1, 'wpsubmit-decline-reason' => 'No' ] );
+		$manager = $this->getManager();
+		$manager->getById( $closed );
+		$manager->resolve( MirahezeRequestsStatus::Declined->value, $this->getTestSysop()->getUser() );
 
 		[ $html ] = $this->executeSpecialPage(
 			'', new FauxRequest( [ 'type' => 'closed' ] ), 'qqx', $this->getTestSysop()->getAuthority()
