@@ -1,5 +1,228 @@
 [
 	{
+		"name": "localpermissions_requests",
+		"comment": "",
+		"columns": [
+			{
+				"name": "request_id",
+				"comment": "Unique auto-increment ID",
+				"type": "bigint",
+				"options": {
+					"autoincrement": true,
+					"notnull": true,
+					"unsigned": true
+				}
+			},
+			{
+				"name": "request_actor",
+				"comment": "Account the request was submitted from",
+				"type": "bigint",
+				"options": {
+					"notnull": true,
+					"unsigned": true
+				}
+			},
+			{
+				"name": "request_timestamp",
+				"comment": "",
+				"type": "mwtimestamp",
+				"options": {
+					"notnull": true
+				}
+			},
+			{
+				"name": "request_wiki",
+				"comment": "Database name of the wiki the permissions are requested on",
+				"type": "string",
+				"options": {
+					"notnull": true,
+					"length": 64
+				}
+			},
+			{
+				"name": "request_username",
+				"comment": "User the permissions are requested for",
+				"type": "string",
+				"options": {
+					"notnull": true,
+					"length": 255
+				}
+			},
+			{
+				"name": "request_action",
+				"comment": "Whether the permission is granted or removed",
+				"type": "string",
+				"options": {
+					"notnull": true,
+					"length": 255
+				}
+			},
+			{
+				"name": "request_permissions",
+				"comment": "Comma-separated user groups requested",
+				"type": "blob",
+				"options": {
+					"notnull": true,
+					"length": 65530
+				}
+			},
+			{
+				"name": "request_link",
+				"comment": "Optional link to a local discussion",
+				"type": "string",
+				"options": {
+					"notnull": false,
+					"length": 1024
+				}
+			},
+			{
+				"name": "request_reason",
+				"comment": "",
+				"type": "blob",
+				"options": {
+					"notnull": true,
+					"length": 65530
+				}
+			},
+			{
+				"name": "request_status",
+				"comment": "",
+				"type": "string",
+				"options": {
+					"notnull": true,
+					"length": 255
+				}
+			},
+			{
+				"name": "request_completed_timestamp",
+				"comment": "When the request was resolved (accepted/declined)",
+				"type": "mwtimestamp",
+				"options": {
+					"notnull": false
+				}
+			},
+			{
+				"name": "request_completed_actor",
+				"comment": "Who resolved the request",
+				"type": "bigint",
+				"options": {
+					"notnull": false,
+					"unsigned": true
+				}
+			}
+		],
+		"indexes": [
+			{
+				"name": "localpermissions_request_actor_timestamp",
+				"comment": "",
+				"columns": [
+					"request_actor",
+					"request_timestamp"
+				],
+				"unique": false
+			},
+			{
+				"name": "localpermissions_request_timestamp",
+				"comment": "",
+				"columns": [
+					"request_timestamp"
+				],
+				"unique": false
+			},
+			{
+				"name": "localpermissions_request_wiki",
+				"comment": "",
+				"columns": [
+					"request_wiki"
+				],
+				"unique": false
+			},
+			{
+				"name": "localpermissions_request_status",
+				"comment": "",
+				"columns": [
+					"request_status"
+				],
+				"unique": false
+			}
+		],
+		"pk": [
+			"request_id"
+		]
+	},
+	{
+		"name": "localpermissions_request_comments",
+		"comment": "",
+		"columns": [
+			{
+				"name": "request_comment_id",
+				"comment": "Unique auto-increment ID",
+				"type": "bigint",
+				"options": {
+					"autoincrement": true,
+					"notnull": true,
+					"unsigned": true
+				}
+			},
+			{
+				"name": "request_id",
+				"comment": "",
+				"type": "bigint",
+				"options": {
+					"notnull": true,
+					"unsigned": true
+				}
+			},
+			{
+				"name": "request_comment_actor",
+				"comment": "",
+				"type": "bigint",
+				"options": {
+					"notnull": true,
+					"unsigned": true
+				}
+			},
+			{
+				"name": "request_comment_timestamp",
+				"comment": "",
+				"type": "mwtimestamp",
+				"options": {
+					"notnull": true
+				}
+			},
+			{
+				"name": "request_comment_text",
+				"comment": "",
+				"type": "blob",
+				"options": {
+					"notnull": true,
+					"length": 65530
+				}
+			}
+		],
+		"indexes": [
+			{
+				"name": "localpermissions_request_comment_request_id",
+				"comment": "",
+				"columns": [
+					"request_id"
+				],
+				"unique": false
+			},
+			{
+				"name": "localpermissions_request_comment_timestamp",
+				"comment": "",
+				"columns": [
+					"request_comment_timestamp"
+				],
+				"unique": false
+			}
+		],
+		"pk": [
+			"request_comment_id"
+		]
+	},
+	{
 		"name": "account_requests",
 		"comment": "",
 		"columns": [

@@ -21,5 +21,14 @@ class Installer implements LoadExtensionSchemaUpdatesHook {
 			"$dir/$dbType/tables-generated.sql",
 			true,
 		] );
+
+		// localpermissions_requests lives on the virtual-mirahezerequests domain.
+		$updater->addExtensionUpdateOnVirtualDomain( [
+			'virtual-mirahezerequests',
+			'addTable',
+			'localpermissions_requests',
+			"$dir/$dbType/patch-localpermissions_requests.sql",
+			true,
+		] );
 	}
 }
