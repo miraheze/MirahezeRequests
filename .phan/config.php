@@ -11,6 +11,7 @@ $cfg['directory_list'] = array_merge(
 		'../../extensions/AntiSpoof',
 		'../../extensions/CentralAuth',
 		'../../extensions/ConfirmEdit',
+		'../../extensions/Echo',
 		'../../extensions/TitleBlacklist',
 	]
 );
@@ -20,6 +21,7 @@ $cfg['exclude_analysis_directory_list'] = array_merge(
 		'../../extensions/AntiSpoof',
 		'../../extensions/CentralAuth',
 		'../../extensions/ConfirmEdit',
+		'../../extensions/Echo',
 		'../../extensions/TitleBlacklist',
 	]
 );
