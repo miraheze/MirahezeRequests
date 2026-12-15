@@ -4,10 +4,13 @@ declare( strict_types = 1 );
 
 namespace Miraheze\MirahezeRequests\Tests\Integration;
 
+use MediaWiki\Block\AbstractBlock;
+use MediaWiki\Block\SystemBlock;
 use MediaWiki\Exception\PermissionsError;
 use MediaWiki\Request\FauxRequest;
 use MediaWiki\SpecialPage\SpecialPage;
 use MediaWiki\Status\Status;
+use MediaWiki\User\User;
 use MediaWiki\User\UserIdentity;
 use Miraheze\MirahezeRequests\MirahezeRequestsStatus;
 use Miraheze\MirahezeRequests\Requests\AccountCreator;
@@ -405,6 +408,32 @@ class SpecialRequestAccountQueueTest extends SpecialPageTestBase {
 		);
 		$this->assertStringContainsString( '203.0.113.77', $html );
 		$this->assertStringContainsString( '(mirahezerequests-label-ip)', $html );
+	}
+
+	public function testRangeBlockFromGetUserBlockHook(): void {
+		$id = $this->newRequest( 'RangeBlockProbe', 'range@example.org', true, null, '203.0.113.77' );
+		$rangeBlock = new SystemBlock( [
+			'target' => $this->getServiceContainer()->getBlockTargetFactory()->newRangeBlockTarget( '203.0.113.0/24' ),
+			'reason' => 'Range block reason',
+			'anonOnly' => true,
+		] );
+		$this->setTemporaryHook( 'GetUserBlock', static function (
+			User $user, ?string $ip, ?AbstractBlock &$block
+		) use ( $rangeBlock ): void {
+			if ( $user->isAnon() && $ip === '203.0.113.77' && $user->getName() === $ip ) {
+				$block = $rangeBlock;
+			}
+		} );
+
+		$this->overrideConfigValue( 'MirahezeRequestsIPVisibilityGroups', [] );
+		$html = $this->executeAsHandler( (string)$id, [] );
+		$this->assertStringContainsString( '(requestaccount-warning-ip-blocked)', $html );
+		$this->assertStringNotContainsString( '203.0.113.0/24', $html );
+		$this->assertStringNotContainsString( 'Range block reason', $html );
+
+		$this->overrideConfigValue( 'MirahezeRequestsIPVisibilityGroups', [ 'sysop' ] );
+		$html = $this->executeAsHandler( (string)$id, [] );
+		$this->assertStringContainsString( '203.0.113.0/24: Range block reason', $html );
 	}
 
 	public function testFailedAcceptReleasesTheRequest(): void {
