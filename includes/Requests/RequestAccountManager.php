@@ -4,8 +4,10 @@ declare( strict_types = 1 );
 
 namespace Miraheze\MirahezeRequests\Requests;
 
+use JsonException;
 use MediaWiki\Block\BlockManager;
 use MediaWiki\Config\Config;
+use MediaWiki\Json\JsonCodec;
 use MediaWiki\Request\FauxRequest;
 use MediaWiki\User\ActorNormalization;
 use MediaWiki\User\User;
@@ -17,6 +19,7 @@ use Miraheze\MirahezeRequests\MirahezeRequestsStatus;
 use Miraheze\MirahezeRequests\Services\MirahezeRequestsDatabaseService;
 use StatusValue;
 use Wikimedia\IPUtils;
+use Wikimedia\Message\MessageValue;
 use Wikimedia\Rdbms\IDatabase;
 use Wikimedia\Rdbms\IReadableDatabase;
 use Wikimedia\Rdbms\ReadOnlyMode;
@@ -35,6 +38,7 @@ class RequestAccountManager extends RequestManager {
 		private readonly UserGroupManager $userGroupManager,
 		private readonly ActorNormalization $actorNormalization,
 		private readonly ReadOnlyMode $readOnlyMode,
+		private readonly JsonCodec $jsonCodec,
 	) {
 		parent::__construct(
 			'account',
@@ -395,13 +399,35 @@ class RequestAccountManager extends RequestManager {
 		return $this->row->request_username;
 	}
 
+	public function serializeNameWarnings( StatusValue $status ): string {
+		$warnings = [];
+		foreach ( $status->getMessages( 'warning' ) as $message ) {
+			$warnings[] = $this->jsonCodec->toJsonArray( MessageValue::newFromSpecifier( $message ) );
+		}
+		return json_encode( $warnings, JSON_THROW_ON_ERROR );
+	}
+
 	/**
-	 * @return string[] HTML of each username check the name failed at submission
+	 * @return list<MessageValue|string> Legacy warnings are plain text.
 	 */
 	public function getNameWarnings(): array {
-		// keep requests viewable even with broken JSON
 		$warnings = json_decode( $this->row->request_name_warnings ?? '[]', true );
-		return is_array( $warnings ) ? $warnings : [];
+		if ( !is_array( $warnings ) || !array_is_list( $warnings ) ) {
+			return [];
+		}
+		$messages = [];
+		foreach ( $warnings as $warning ) {
+			if ( is_string( $warning ) ) {
+				$messages[] = html_entity_decode( strip_tags( $warning ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+			} elseif ( is_array( $warning ) ) {
+				try {
+					$messages[] = $this->jsonCodec->deserialize( $warning, MessageValue::class );
+				} catch ( JsonException ) {
+					// Keep the request viewable even if a stored warning is corrupt.
+				}
+			}
+		}
+		return $messages;
 	}
 
 	public function getEmail(): string {
