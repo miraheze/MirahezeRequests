@@ -14,6 +14,7 @@ use MediaWiki\Extension\CentralAuth\User\CentralAuthUser;
 use MediaWiki\MainConfigNames;
 use MediaWiki\Request\FauxRequest;
 use MediaWiki\SpecialPage\SpecialPage;
+use MediaWiki\WikiMap\WikiMap;
 use Miraheze\MirahezeRequests\MirahezeRequestsStatus;
 use Miraheze\MirahezeRequests\Requests\AccountRequestMailer;
 use Miraheze\MirahezeRequests\Requests\RequestAccountManager;
@@ -57,6 +58,7 @@ class AccountRequestRouterTest extends SpecialPageTestBase {
 		] );
 		// SUL3 changes the current globals; WikiMap must resolve the wiki's original settings.
 		$conf = new SiteConfiguration();
+		$conf->wikis = [ WikiMap::getCurrentWikiId() ];
 		$conf->suffixes = [ '' ];
 		$conf->settings = [
 			'wgServer' => [ 'default' => 'https://meta.example.org' ],
