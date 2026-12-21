@@ -215,7 +215,7 @@ class SpecialRequestAccount extends SpecialRequest {
 			'request_timestamp' => $timestamp,
 			'request_email' => trim( $data['email'] ),
 			'request_username' => $this->validatedNameResult->getValue(),
-			'request_name_warnings' => json_encode( $this->validatedNameResult->toJsonArray()['errors'] ?? [] ),
+			'request_name_warnings' => $this->requestManager->serializeNameWarnings( $this->validatedNameResult ),
 			'request_reason' => $data['reason'],
 			'request_globalblock_reason' => $data['reason'] === 'globalblock' ? $data['globalblock-reason'] : null,
 			'request_explanation' => $data['explanation'],

@@ -227,11 +227,13 @@ class RequestAccountViewer extends RequestViewer {
 				);
 		}
 
-		$nameStatus = $this->requestManager->getNameStatus();
-		foreach ( $nameStatus->getMessages( 'warning' ) as $nameWarning ) {
+		$nameWarnings = $this->requestManager->getNameWarnings();
+		foreach ( $nameWarnings as $nameWarning ) {
+			$warningHtml = is_string( $nameWarning )
+				? htmlspecialchars( $nameWarning )
+				: $this->context->msg( $nameWarning )->parse();
 			$info .= Html::warningBox(
-				$this->context->msg( 'requestaccount-warning-name-check' )->parse() .
-					$this->context->msg( $nameWarning )->parse()
+				$this->context->msg( 'requestaccount-warning-name-check' )->parse() . $warningHtml
 			);
 		}
 
@@ -241,7 +243,7 @@ class RequestAccountViewer extends RequestViewer {
 			!$creatable->isGood() &&
 			(
 				UsernameValidator::getOverrideRight( $creatable ) === null ||
-				$nameStatus->isGood()
+				!$nameWarnings
 			)
 		) {
 			$info .= Html::warningBox(

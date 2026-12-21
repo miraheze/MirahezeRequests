@@ -66,6 +66,7 @@ return [
 			$services->getUserGroupManager(),
 			$services->getActorNormalization(),
 			$services->getReadOnlyMode(),
+			$services->getJsonCodec(),
 		);
 	},
 ];

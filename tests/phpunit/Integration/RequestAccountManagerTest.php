@@ -8,6 +8,8 @@ use MediaWiki\User\UserIdentity;
 use MediaWikiIntegrationTestCase;
 use Miraheze\MirahezeRequests\MirahezeRequestsStatus;
 use Miraheze\MirahezeRequests\Requests\RequestAccountManager;
+use StatusValue;
+use Wikimedia\Message\MessageValue;
 use Wikimedia\Timestamp\ConvertibleTimestamp;
 
 /**
@@ -49,6 +51,26 @@ class RequestAccountManagerTest extends MediaWikiIntegrationTestCase {
 		$manager = $this->getManager();
 		$manager->getById( $id );
 		return $manager;
+	}
+
+	public function testNameWarningsRoundTrip(): void {
+		$status = StatusValue::newGood( 'Example' );
+		$message = new MessageValue( 'antispoof-conflict', [ 'Example', 'Other name' ] );
+		$status->warning( $message );
+		[ $id ] = $this->insertUnconfirmed( [
+			'request_name_warnings' => $this->getManager()->serializeNameWarnings( $status ),
+		] );
+
+		$manager = $this->getManager();
+		$manager->getById( $id );
+		$this->assertEquals( [ $message ], $manager->getNameWarnings() );
+	}
+
+	public function testCorruptNameWarningsDoNotPreventViewing(): void {
+		[ $id ] = $this->insertUnconfirmed( [ 'request_name_warnings' => 'invalid json' ] );
+		$manager = $this->getManager();
+		$manager->getById( $id );
+		$this->assertSame( [], $manager->getNameWarnings() );
 	}
 
 	public function testLoggedOutRequesterIsNotRecorded(): void {

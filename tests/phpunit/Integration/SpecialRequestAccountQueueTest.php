@@ -47,14 +47,15 @@ class SpecialRequestAccountQueueTest extends SpecialPageTestBase {
 		string $email,
 		bool $confirm,
 		?UserIdentity $requester,
-		string $ip = '127.0.0.1'
+		string $ip = '127.0.0.1',
+		string $warnings = '[]'
 	): int {
 		$manager = $this->getManager();
 		[ $id ] = $manager->createUnconfirmed( [
 			'request_timestamp' => $this->getDb()->timestamp(),
 			'request_email' => $email,
 			'request_username' => $name,
-			'request_name_warnings' => '[]',
+			'request_name_warnings' => $warnings,
 			'request_reason' => 'other',
 			'request_explanation' => 'Test',
 			'request_comments' => '',
@@ -95,6 +96,28 @@ class SpecialRequestAccountQueueTest extends SpecialPageTestBase {
 			$this->getTestSysop()->getAuthority()
 		);
 		return $html;
+	}
+
+	public function testNameWarningsUseTheHandlersLanguage(): void {
+		$status = StatusValue::newGood( 'Example' );
+		$status->warning( 'antispoof-conflict', 'Example' );
+		$id = $this->newRequest(
+			'Example', 'example@example.org', true, null,
+			warnings: $this->getManager()->serializeNameWarnings( $status )
+		);
+
+		$html = $this->executeAsHandler( (string)$id, [] );
+		$this->assertStringContainsString( '(antispoof-conflict: Example)', $html );
+	}
+
+	public function testLegacyNameWarningsAreShownAsPlainText(): void {
+		$id = $this->newRequest(
+			'Legacy request', 'legacy@example.org', true, null,
+			warnings: json_encode( [ '<b>Old warning</b> &amp; &lt;em&gt;example&lt;/em&gt;' ] )
+		);
+
+		$html = $this->executeAsHandler( (string)$id, [] );
+		$this->assertStringContainsString( 'Old warning &amp; &lt;em&gt;example&lt;/em&gt;', $html );
 	}
 
 	public function testRequiresHandleRight(): void {
