@@ -5,8 +5,8 @@ declare( strict_types = 1 );
 namespace Miraheze\MirahezeRequests\Requests;
 
 use MediaWiki\Block\BlockManager;
-use MediaWiki\Block\CompositeBlock;
 use MediaWiki\Config\Config;
+use MediaWiki\Request\FauxRequest;
 use MediaWiki\User\ActorNormalization;
 use MediaWiki\User\User;
 use MediaWiki\User\UserFactory;
@@ -16,6 +16,7 @@ use Miraheze\MirahezeRequests\ConfigNames;
 use Miraheze\MirahezeRequests\MirahezeRequestsStatus;
 use Miraheze\MirahezeRequests\Services\MirahezeRequestsDatabaseService;
 use StatusValue;
+use Wikimedia\IPUtils;
 use Wikimedia\Rdbms\IDatabase;
 use Wikimedia\Rdbms\IReadableDatabase;
 use Wikimedia\Rdbms\ReadOnlyMode;
@@ -371,19 +372,19 @@ class RequestAccountManager extends RequestManager {
 	}
 
 	public function getIpBlocks(): array {
-		if ( $this->getIp() === '' ) {
+		$ip = $this->getIp();
+		if ( !IPUtils::isValid( $ip ) ) {
 			return [];
 		}
 
-		$block = $this->blockManager->getIpBlock( $this->getIp(), true );
-		if ( !$block ) {
-			return [];
-		}
-
-		$blocks = $block instanceof CompositeBlock ? $block->toArray() : [ $block ];
+		// GlobalBlocking uses GetUserBlock, which getIpBlock() skips.
+		// Check the submitted IP without the handler's cookies or forwarded addresses.
+		$request = new FauxRequest();
+		$request->setIP( $ip );
+		$block = $this->blockManager->getBlock( $this->userFactory->newAnonymous( $ip ), $request );
 
 		$out = [];
-		foreach ( $blocks as $b ) {
+		foreach ( $block?->toArray() ?? [] as $b ) {
 			$out[] = $b->getTargetName() . ': ' . $b->getReasonComment()->text;
 		}
 

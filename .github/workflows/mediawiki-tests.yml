@@ -13,7 +13,7 @@ jobs:
       matrix:
         include:
 
-          # Latest MediaWiki beta - PHP 8.4
+          # Latest MediaWiki stable - PHP 8.4
           - mw: 'REL1_47'
             php: 8.4
             php-docker: 84
