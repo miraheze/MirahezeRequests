@@ -15,6 +15,10 @@ class ConfigNames {
 
 	public const string AccountRequestsOpen = 'MirahezeRequestsAccountRequestsOpen';
 
+	public const string CodenameSecret = 'MirahezeRequestsCodenameSecret';
+
+	public const string CodenameWordLists = 'MirahezeRequestsCodenameWordLists';
+
 	public const string IPVisibilityGroups = 'MirahezeRequestsIPVisibilityGroups';
 
 	public const string IPRetentionDays = 'MirahezeRequestsIPRetentionDays';

@@ -90,7 +90,8 @@
 				"FormatterFactory",
 				"MirahezeRequestsAccountCreator",
 				"MirahezeRequestsAccountRequestMailer",
-				"RequestAccountManager"
+				"RequestAccountManager",
+				"MirahezeRequestsIpCodenameGenerator"
 			]
 		}
 	},
@@ -102,6 +103,14 @@
 		"MirahezeRequestsAccountRequestsOpen": {
 			"value": true,
 			"description": "Whether Special:RequestAccount accepts new requests. Requests submitted before can still be confirmed and handled."
+		},
+		"MirahezeRequestsCodenameSecret": {
+			"value": "",
+			"description": "Secret key used to derive IP-based codenames with HMAC-SHA-256 for logged-out account requests. When empty, codenames are disabled and logged-out requests are displayed as anonymous."
+		},
+		"MirahezeRequestsCodenameWordLists": {
+			"value": {},
+			"description": "Optional overrides for codename word list text files (one word per line). Supported keys are 'adjective1', 'adjective2', and 'noun'. Any omitted or empty entry uses the bundled default list."
 		},
 		"MirahezeRequestsIPVisibilityGroups": {
 			"value": [],

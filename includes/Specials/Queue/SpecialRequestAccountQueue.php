@@ -13,6 +13,7 @@ use Miraheze\MirahezeRequests\MirahezeRequestsStatus;
 use Miraheze\MirahezeRequests\Requests\AccountCreator;
 use Miraheze\MirahezeRequests\Requests\AccountRequestMailer;
 use Miraheze\MirahezeRequests\Requests\RequestAccountManager;
+use Miraheze\MirahezeRequests\Services\IpCodenameGenerator;
 use Miraheze\MirahezeRequests\Services\MirahezeRequestsDatabaseService;
 use Miraheze\MirahezeRequests\Specials\AccountRequestRouter;
 use Miraheze\MirahezeRequests\Specials\Pager\RequestAccountQueuePager;
@@ -31,6 +32,7 @@ class SpecialRequestAccountQueue extends RequestQueue {
 		private readonly AccountCreator $accountCreator,
 		private readonly AccountRequestMailer $requestMailer,
 		private readonly RequestAccountManager $requestManager,
+		private readonly IpCodenameGenerator $codenameGenerator,
 	) {
 		parent::__construct(
 			'RequestAccountQueue',
@@ -53,6 +55,7 @@ class SpecialRequestAccountQueue extends RequestQueue {
 			$this->requestManager,
 			$this->dbService,
 			$this->accountRequestRouter,
+			$this->codenameGenerator,
 		);
 	}
 
@@ -182,7 +185,8 @@ class SpecialRequestAccountQueue extends RequestQueue {
 			$type,
 			$filters['username'],
 			$filters['email'],
-			$this->requestManager->canSeeIp( $this->getUser() )
+			$this->requestManager->canSeeIp( $this->getUser() ),
+			$this->codenameGenerator,
 		);
 	}
 }

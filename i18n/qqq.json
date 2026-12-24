@@ -33,7 +33,7 @@
 	"mirahezerequests-notfound": "Error shown when trying to view a request ID that doesn't exist (e.g. a stale or mistyped link).",
 	"mirahezerequests-request-accepted": "Shown after a request has been accepted.",
 	"mirahezerequests-request-declined": "Shown after a request has been declined.",
-	"mirahezerequests-requester-anonymous": "Placeholder in the requester column of the queue for a request submitted while logged out, when the viewer cannot see the requester's IP address.",
+	"mirahezerequests-requester-anonymous": "Placeholder for the requester of a request submitted while logged out, when no IP-based codename is available (for example, when codenames are disabled or the IP address has been purged).",
 	"mirahezerequests-status-all": "Option label meaning 'show requests of any status', used in the status filter on the request queue. {{Identical|All}}",
 	"mirahezerequests-status-complete": "Name of the 'complete' request status: the request was accepted and completed successfully. {{Identical|Complete}}",
 	"mirahezerequests-status-conflict": "Error shown when trying to accept/decline a request that has already been resolved (e.g. two handlers acting on it at once).",
