@@ -14,7 +14,7 @@
 		"eslint-config-wikimedia": "0.33.1",
 		"eslint-plugin-jsonc": "3.4.2",
 		"grunt-banana-checker": "0.13.0",
-		"stylelint": "18.2.0",
+		"stylelint": "18.3.0",
 		"stylelint-config-idiomatic-order": "10.0.0",
 		"stylelint-config-wikimedia": "0.21.1"
 	},
