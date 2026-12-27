@@ -18,4 +18,9 @@ class ConfigNames {
 	public const string IPVisibilityGroups = 'MirahezeRequestsIPVisibilityGroups';
 
 	public const string IPRetentionDays = 'MirahezeRequestsIPRetentionDays';
+
+	public const string LocalPermissions = 'MirahezeRequestsLocalPermissions';
+
+	public const string LocalPermissionsUsersNotifiedOnAllRequests =
+		'MirahezeRequestsLocalPermissionsUsersNotifiedOnAllRequests';
 }

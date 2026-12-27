@@ -11,6 +11,7 @@ use MediaWiki\MediaWikiServices;
 use Miraheze\MirahezeRequests\Requests\AccountCreator;
 use Miraheze\MirahezeRequests\Requests\AccountRequestMailer;
 use Miraheze\MirahezeRequests\Requests\RequestAccountManager;
+use Miraheze\MirahezeRequests\Requests\RequestLocalPermissionsManager;
 use Miraheze\MirahezeRequests\Requests\UsernameValidator;
 use Miraheze\MirahezeRequests\Services\MirahezeRequestsDatabaseService;
 use Miraheze\MirahezeRequests\Specials\AccountRequestRouter;
@@ -67,6 +68,17 @@ return [
 			$services->getActorNormalization(),
 			$services->getReadOnlyMode(),
 			$services->getJsonCodec(),
+		);
+	},
+	'RequestLocalPermissionsManager' => static function (
+		MediaWikiServices $services
+	): RequestLocalPermissionsManager {
+		return new RequestLocalPermissionsManager(
+			$services->get( 'MirahezeRequestsDatabaseService' ),
+			$services->getUserFactory(),
+			$services->getActorNormalization(),
+			$services->get( 'MirahezeRequestsConfig' ),
+			$services->getExtensionRegistry(),
 		);
 	},
 ];

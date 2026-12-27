@@ -7,4 +7,6 @@ $specialPageAliases = [];
 $specialPageAliases['en'] = [
 	'RequestAccount' => [ 'RequestAccount' ],
 	'RequestAccountQueue' => [ 'RequestAccountQueue' ],
+	'RequestLocalPermissions' => [ 'RequestLocalPermissions' ],
+	'RequestLocalPermissionsQueue' => [ 'RequestLocalPermissionsQueue' ],
 ];

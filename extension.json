@@ -34,22 +34,32 @@
 	"GroupPermissions": {
 		"*": {
 			"request-account": true
+		},
+		"user": {
+			"request-localpermissions": true
 		}
 	},
 	"AvailableRights": [
 		"handle-requestaccount",
+		"comment-requestlocalpermissions",
+		"handle-requestlocalpermissions",
+		"request-localpermissions",
 		"request-account"
 	],
 	"LogActionsHandlers": {
+		"requestlocalpermissions/*": "Miraheze\\MirahezeRequests\\Logging\\RequestLocalPermissionsLogFormatter",
 		"requestaccount/*": "MediaWiki\\Logging\\LogFormatter"
 	},
 	"LogHeaders": {
+		"requestlocalpermissions": "requestlocalpermissions-log-header",
 		"requestaccount": "requestaccount-log-header"
 	},
 	"LogNames": {
+		"requestlocalpermissions": "requestlocalpermissions-log-name",
 		"requestaccount": "requestaccount-log-name"
 	},
 	"LogTypes": [
+		"requestlocalpermissions",
 		"requestaccount"
 	],
 	"LogRestrictions": {
@@ -68,6 +78,26 @@
 		}
 	},
 	"SpecialPages": {
+		"RequestLocalPermissions": {
+			"class": "Miraheze\\MirahezeRequests\\Specials\\SpecialRequestLocalPermissions",
+			"services": [
+				"MirahezeRequestsDatabaseService",
+				"ActorStoreFactory",
+				"UserGroupManagerFactory",
+				"RequestLocalPermissionsManager"
+			]
+		},
+		"RequestLocalPermissionsQueue": {
+			"class": "Miraheze\\MirahezeRequests\\Specials\\Queue\\SpecialRequestLocalPermissionsQueue",
+			"services": [
+				"MirahezeRequestsDatabaseService",
+				"UserFactory",
+				"ActorStoreFactory",
+				"UserGroupManagerFactory",
+				"UserGroupAssignmentService",
+				"RequestLocalPermissionsManager"
+			]
+		},
 		"RequestAccount": {
 			"class": "Miraheze\\MirahezeRequests\\Specials\\SpecialRequestAccount",
 			"services": [
@@ -95,6 +125,18 @@
 		}
 	},
 	"config": {
+		"MirahezeRequestsLocalPermissions": {
+			"value": [
+				"sysop",
+				"bureaucrat",
+				"confirmed"
+			],
+			"description": "Array of local user group names that can be requested on Special:RequestLocalPermissions."
+		},
+		"MirahezeRequestsLocalPermissionsUsersNotifiedOnAllRequests": {
+			"value": [],
+			"description": "Array of usernames notified through Echo of every new request on Special:RequestLocalPermissions. Only users with the handle-requestlocalpermissions right are notified."
+		},
 		"MirahezeRequestsAccountConfirmationExpiry": {
 			"value": 86400,
 			"description": "Seconds a requester has to confirm their email address. Unconfirmed requests are deleted afterwards."
@@ -112,10 +154,21 @@
 			"description": "Days to keep a request's IP address, counted from when the request was handled, or from submission while it is still open. Purging runs when requests are submitted, when handlers view the queue, and through the PurgeExpiredAccountRequests maintenance script. Set to 0 to keep IP addresses."
 		}
 	},
+	"DefaultUserOptions": {
+		"echo-subscriptions-email-requestlocalpermissions-new-request": true,
+		"echo-subscriptions-email-requestlocalpermissions-request-comment": true,
+		"echo-subscriptions-email-requestlocalpermissions-request-status-update": true,
+		"echo-subscriptions-web-requestlocalpermissions-new-request": false,
+		"echo-subscriptions-web-requestlocalpermissions-request-comment": true,
+		"echo-subscriptions-web-requestlocalpermissions-request-status-update": true
+	},
 	"ConfigRegistry": {
 		"MirahezeRequests": "MediaWiki\\Config\\GlobalVarConfig::newInstance"
 	},
 	"Hooks": {
+		"BeforeCreateEchoEvent": {
+			"handler": "Main"
+		},
 		"ConfirmEditTriggersCaptcha": {
 			"handler": "ConfirmEdit"
 		},
