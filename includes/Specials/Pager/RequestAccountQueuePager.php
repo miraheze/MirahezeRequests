@@ -8,6 +8,7 @@ use MediaWiki\Context\IContextSource;
 use MediaWiki\Linker\LinkRenderer;
 use MediaWiki\User\UserFactory;
 use Miraheze\MirahezeRequests\MirahezeRequestsStatus;
+use Miraheze\MirahezeRequests\Services\IpCodenameGenerator;
 use Miraheze\MirahezeRequests\Services\MirahezeRequestsDatabaseService;
 use stdClass;
 
@@ -25,7 +26,8 @@ class RequestAccountQueuePager extends RequestQueuePager {
 		string $type,
 		private readonly string $username,
 		private readonly ?string $email,
-		private readonly bool $canSeeIp
+		private readonly bool $canSeeIp,
+		private readonly IpCodenameGenerator $codenameGenerator,
 	) {
 		parent::__construct( $context, $dbService, $linkRenderer, $userFactory, $requester, $status, $type );
 	}
@@ -78,9 +80,10 @@ class RequestAccountQueuePager extends RequestQueuePager {
 	}
 
 	private function formatRequester( stdClass $row ): string {
-		// Logged-out requests have no actor; show the IP if the viewer may see it.
-		if ( $this->canSeeIp && $row->request_ip !== '' ) {
-			return htmlspecialchars( $row->request_ip );
+		// Logged-out requests have no actor; show an IP-based codename when available.
+		$codename = $this->codenameGenerator->generate( (string)$row->request_ip );
+		if ( $codename !== null ) {
+			return htmlspecialchars( $codename );
 		}
 
 		return $this->msg( 'mirahezerequests-requester-anonymous' )->escaped();
@@ -126,15 +129,13 @@ class RequestAccountQueuePager extends RequestQueuePager {
 		$fields = [
 			'request_actor',
 			'request_id',
+			// Selected regardless of IP visibility so formatRequester() can derive codenames.
+			'request_ip',
 			'request_status',
 			'request_timestamp',
 			'request_username',
 			'request_email',
 		];
-
-		if ( $this->canSeeIp ) {
-			$fields[] = 'request_ip';
-		}
 
 		if ( $this->type === 'closed' ) {
 			$fields[] = 'request_completed_timestamp';
@@ -142,6 +143,15 @@ class RequestAccountQueuePager extends RequestQueuePager {
 		}
 
 		return $fields;
+	}
+
+	/** @inheritDoc */
+	public function isFieldSortable( $field ): bool {
+		if ( $field === 'request_ip' && !$this->canSeeIp ) {
+			return false;
+		}
+
+		return parent::isFieldSortable( $field );
 	}
 
 	/** @inheritDoc */

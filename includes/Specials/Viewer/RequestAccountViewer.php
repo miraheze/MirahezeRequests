@@ -25,6 +25,7 @@ use Miraheze\MirahezeRequests\Requests\AccountCreator;
 use Miraheze\MirahezeRequests\Requests\AccountRequestMailer;
 use Miraheze\MirahezeRequests\Requests\RequestAccountManager;
 use Miraheze\MirahezeRequests\Requests\UsernameValidator;
+use Miraheze\MirahezeRequests\Services\IpCodenameGenerator;
 use Miraheze\MirahezeRequests\Services\MirahezeRequestsDatabaseService;
 use Miraheze\MirahezeRequests\Specials\AccountRequestRouter;
 use StatusValue;
@@ -45,6 +46,7 @@ class RequestAccountViewer extends RequestViewer {
 		private readonly RequestAccountManager $requestManager,
 		private readonly MirahezeRequestsDatabaseService $dbService,
 		private readonly AccountRequestRouter $accountRequestRouter,
+		private readonly IpCodenameGenerator $codenameGenerator,
 	) {
 	}
 
@@ -107,6 +109,14 @@ class RequestAccountViewer extends RequestViewer {
 				'default' => htmlspecialchars( $requester->getName() ) .
 					Linker::userToolLinks( $requester->getId(), $requester->getName() ),
 				'raw' => true,
+			];
+		} else {
+			$formDescriptor['requester'] = [
+				'label-message' => 'mirahezerequests-label-requester',
+				'type' => 'info',
+				'section' => 'details',
+				'default' => $this->codenameGenerator->generate( $this->requestManager->getIp() )
+					?? $this->context->msg( 'mirahezerequests-requester-anonymous' )->text(),
 			];
 		}
 

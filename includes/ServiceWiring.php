@@ -7,11 +7,13 @@ namespace Miraheze\MirahezeRequests;
 use MediaWiki\Config\Config;
 use MediaWiki\Config\ServiceOptions;
 use MediaWiki\Extension\CentralAuth\CentralAuthServices;
+use MediaWiki\Logger\LoggerFactory;
 use MediaWiki\MediaWikiServices;
 use Miraheze\MirahezeRequests\Requests\AccountCreator;
 use Miraheze\MirahezeRequests\Requests\AccountRequestMailer;
 use Miraheze\MirahezeRequests\Requests\RequestAccountManager;
 use Miraheze\MirahezeRequests\Requests\UsernameValidator;
+use Miraheze\MirahezeRequests\Services\IpCodenameGenerator;
 use Miraheze\MirahezeRequests\Services\MirahezeRequestsDatabaseService;
 use Miraheze\MirahezeRequests\Specials\AccountRequestRouter;
 
@@ -49,6 +51,17 @@ return [
 		MediaWikiServices $services
 	): MirahezeRequestsDatabaseService {
 		return new MirahezeRequestsDatabaseService( $services->getConnectionProvider() );
+	},
+	'MirahezeRequestsIpCodenameGenerator' => static function (
+		MediaWikiServices $services
+	): IpCodenameGenerator {
+		return new IpCodenameGenerator(
+			new ServiceOptions(
+				IpCodenameGenerator::CONSTRUCTOR_OPTIONS,
+				$services->get( 'MirahezeRequestsConfig' )
+			),
+			LoggerFactory::getInstance( 'MirahezeRequests' ),
+		);
 	},
 	'MirahezeRequestsUsernameValidator' => static function ( MediaWikiServices $services ): UsernameValidator {
 		return new UsernameValidator(

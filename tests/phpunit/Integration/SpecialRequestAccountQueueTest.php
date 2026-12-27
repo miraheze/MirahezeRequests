@@ -23,6 +23,7 @@ use Wikimedia\Parsoid\Ext\DOMUtils;
 
 /**
  * @group Database
+ * @covers \Miraheze\MirahezeRequests\Specials\Pager\RequestAccountQueuePager
  * @covers \Miraheze\MirahezeRequests\Specials\Queue\SpecialRequestAccountQueue
  * @covers \Miraheze\MirahezeRequests\Specials\Viewer\RequestAccountViewer
  */
@@ -385,21 +386,71 @@ class SpecialRequestAccountQueueTest extends SpecialPageTestBase {
 		return [ 'matching requests' => [ true ], 'no matching request' => [ false ] ];
 	}
 
-	public function testLoggedOutRequestShowsAnonymousRequester(): void {
-		$this->overrideConfigValue( 'MirahezeRequestsIPVisibilityGroups', [] );
-		$this->newRequest( 'Anonymous requester', 'anonymous@example.org', true, null );
+	public function testLoggedOutRequestShowsAnonymousRequesterWhenCodenameIsDisabled(): void {
+		$this->overrideConfigValues( [
+			'MirahezeRequestsCodenameSecret' => '',
+			'MirahezeRequestsIPVisibilityGroups' => [],
+		] );
+		$id = $this->newRequest( 'Anonymous requester', 'anonymous@example.org', true, null, '203.0.113.10' );
 
-		[ $html ] = $this->executeSpecialPage(
+		[ $queueHtml ] = $this->executeSpecialPage(
 			'', null, 'qqx', $this->getTestSysop()->getAuthority()
 		);
-		$this->assertStringContainsString( '(mirahezerequests-requester-anonymous)', $html );
+		$this->assertStringContainsString( '(mirahezerequests-requester-anonymous)', $queueHtml );
+		$this->assertStringNotContainsString( '203.0.113.10', $queueHtml );
+
+		$detailHtml = $this->executeAsHandler( (string)$id, [] );
+		$this->assertStringContainsString( '(mirahezerequests-requester-anonymous)', $detailHtml );
+		$this->assertStringNotContainsString( '203.0.113.10', $detailHtml );
 
 		$this->overrideConfigValue( 'MirahezeRequestsIPVisibilityGroups', [ 'sysop' ] );
-		[ $html ] = $this->executeSpecialPage(
+		[ $queueHtml ] = $this->executeSpecialPage(
 			'', null, 'qqx', $this->getTestSysop()->getAuthority()
 		);
-		$this->assertStringNotContainsString( '(mirahezerequests-requester-anonymous)', $html );
-		$this->assertStringContainsString( '127.0.0.1', $html );
+		$this->assertStringContainsString( '(mirahezerequests-requester-anonymous)', $queueHtml );
+		$this->assertStringContainsString( '203.0.113.10', $queueHtml );
+
+		$detailHtml = $this->executeAsHandler( (string)$id, [] );
+		$this->assertStringContainsString( '(mirahezerequests-requester-anonymous)', $detailHtml );
+		$this->assertStringContainsString( '203.0.113.10', $detailHtml );
+	}
+
+	public function testLoggedOutRequestShowsCodenameWhenSecretIsConfigured(): void {
+		$this->overrideConfigValues( [
+			'MirahezeRequestsCodenameSecret' => 'queue-codename-secret',
+			'MirahezeRequestsIPVisibilityGroups' => [],
+		] );
+		$id = $this->newRequest( 'Codename requester', 'codename@example.org', true, null, '203.0.113.42' );
+		$purgedId = $this->newRequest( 'Purged requester', 'purged@example.org', true, null, '' );
+
+		$codename = $this->getServiceContainer()->get( 'MirahezeRequestsIpCodenameGenerator' )
+			->generate( '203.0.113.42' );
+		$this->assertIsString( $codename );
+
+		[ $queueHtml ] = $this->executeSpecialPage(
+			'', null, 'qqx', $this->getTestSysop()->getAuthority()
+		);
+		$this->assertStringContainsString( $codename, $queueHtml );
+		$this->assertStringContainsString( '(mirahezerequests-requester-anonymous)', $queueHtml );
+		$this->assertStringNotContainsString( '203.0.113.42', $queueHtml );
+
+		$detailHtml = $this->executeAsHandler( (string)$id, [] );
+		$this->assertStringContainsString( $codename, $detailHtml );
+		$this->assertStringNotContainsString( '203.0.113.42', $detailHtml );
+
+		$purgedDetailHtml = $this->executeAsHandler( (string)$purgedId, [] );
+		$this->assertStringContainsString( '(mirahezerequests-requester-anonymous)', $purgedDetailHtml );
+
+		$this->overrideConfigValue( 'MirahezeRequestsIPVisibilityGroups', [ 'sysop' ] );
+		[ $queueHtml ] = $this->executeSpecialPage(
+			'', null, 'qqx', $this->getTestSysop()->getAuthority()
+		);
+		$this->assertStringContainsString( $codename, $queueHtml );
+		$this->assertStringContainsString( '203.0.113.42', $queueHtml );
+
+		$detailHtml = $this->executeAsHandler( (string)$id, [] );
+		$this->assertStringContainsString( $codename, $detailHtml );
+		$this->assertStringContainsString( '203.0.113.42', $detailHtml );
 	}
 
 	public function testIpBlockDetailsFollowIpVisibility(): void {
